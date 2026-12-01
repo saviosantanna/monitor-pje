@@ -51,14 +51,21 @@ export async function POST(request: NextRequest) {
   const chatId = String(chatIdRaw);
   const allowedChatId = process.env.TELEGRAM_CHAT_ID?.trim();
   if (allowedChatId && chatId !== allowedChatId) {
+    console.info("[telegram-webhook] ignored chat", { chatId, allowedChatId });
     return NextResponse.json({ ok: true, ignored: true });
   }
 
   const command = extractCommand(text);
+  console.info("[telegram-webhook] command", { chatId, command });
 
   if (command === "/status") {
     const results = await checkAllEnvironments();
-    await sendTelegramMessage(formatOnDemandStatus(results), { chatId });
+    const delivery = await sendTelegramMessage(formatOnDemandStatus(results), {
+      chatId,
+    });
+    if (!delivery.sent) {
+      console.error("[telegram-webhook] send failed", delivery);
+    }
   } else if (command === "/hoje" || command === "/relatorio") {
     const snapshot = await getMonitorSnapshot();
     const { dateKey } = getSaoPauloParts();
@@ -70,9 +77,12 @@ export async function POST(request: NextRequest) {
       const pct = w.uptimePct !== null ? `${w.uptimePct.toFixed(2)}%` : "sem dados";
       lines.push(`• ${target.shortName}: ${pct} (${w.totalChecks} checks, ${w.incidents} quedas)`);
     }
-    await sendTelegramMessage(lines.join("\n"), { chatId });
+    const delivery = await sendTelegramMessage(lines.join("\n"), { chatId });
+    if (!delivery.sent) {
+      console.error("[telegram-webhook] send failed", delivery);
+    }
   } else if (command === "/start" || command === "/ajuda") {
-    await sendTelegramMessage(
+    const delivery = await sendTelegramMessage(
       [
         `🤖 <b>Monitor SUPTEC PJe (TJES)</b>`,
         ``,
@@ -82,6 +92,9 @@ export async function POST(request: NextRequest) {
       ].join("\n"),
       { chatId }
     );
+    if (!delivery.sent) {
+      console.error("[telegram-webhook] send failed", delivery);
+    }
   }
 
   return NextResponse.json({ ok: true });

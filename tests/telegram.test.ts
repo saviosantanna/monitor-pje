@@ -4,18 +4,18 @@ import { formatDownAlert, formatRecoveryAlert } from "@/lib/telegram";
 import { isBusinessHours } from "@/lib/time";
 
 describe("isBusinessHours (America/Sao_Paulo)", () => {
-  it("retorna true em dia útil entre 07:00 e 18:59 BRT", () => {
-    // 2026-11-27 é sexta-feira. 07:00 BRT = 10:00 UTC
-    expect(isBusinessHours(new Date("2026-11-27T10:00:00.000Z"))).toBe(true);
-    // 18:59 BRT = 21:59 UTC
-    expect(isBusinessHours(new Date("2026-11-27T21:59:00.000Z"))).toBe(true);
+  it("retorna true em dia útil entre 06:00 e 20:59 BRT", () => {
+    // 2026-11-27 é sexta-feira. 06:00 BRT = 09:00 UTC
+    expect(isBusinessHours(new Date("2026-11-27T09:00:00.000Z"))).toBe(true);
+    // 20:59 BRT = 23:59 UTC
+    expect(isBusinessHours(new Date("2026-11-27T23:59:00.000Z"))).toBe(true);
   });
 
   it("retorna false fora do horário ou fim de semana", () => {
-    // 06:59 BRT = 09:59 UTC
-    expect(isBusinessHours(new Date("2026-11-27T09:59:00.000Z"))).toBe(false);
-    // 19:00 BRT = 22:00 UTC
-    expect(isBusinessHours(new Date("2026-11-27T22:00:00.000Z"))).toBe(false);
+    // 05:59 BRT = 08:59 UTC
+    expect(isBusinessHours(new Date("2026-11-27T08:59:00.000Z"))).toBe(false);
+    // 21:00 BRT = 00:00 UTC do dia seguinte
+    expect(isBusinessHours(new Date("2026-11-28T00:00:00.000Z"))).toBe(false);
     // 2026-11-28 é sábado, 12:00 BRT = 15:00 UTC
     expect(isBusinessHours(new Date("2026-11-28T15:00:00.000Z"))).toBe(false);
   });

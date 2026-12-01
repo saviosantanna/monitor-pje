@@ -24,8 +24,8 @@ export const MONITOR_USER_AGENT =
   "Mozilla/5.0 (compatible; MonitorPJe-TJES/1.0; +https://suptec.pje.tjes.jus.br)";
 
 export const BUSINESS_HOURS = {
-  startHour: 7,
-  endHour: 19,
+  startHour: 6,
+  endHour: 21,
 };
 
 export const ENV_TARGETS: EnvTarget[] = [

@@ -73,6 +73,7 @@ export function createInitialEnvState(env: EnvId): EnvState {
     lastSsoHttpCode: null,
     lastError: null,
     activeIncidentId: null,
+    activeIncidentNotified: false,
   };
 }
 
@@ -149,6 +150,7 @@ export function computeNextStateAndIncident(
       lastSsoHttpCode: check.ssoHttpCode,
       lastError: check.reason,
       activeIncidentId: prevState.activeIncidentId,
+      activeIncidentNotified: prevState.activeIncidentNotified,
     };
 
     if (!prevState.activeIncidentId && consecutiveFailures >= failureThreshold) {
@@ -166,6 +168,7 @@ export function computeNextStateAndIncident(
         nextState: {
           ...baseState,
           activeIncidentId: openedIncident.id,
+          activeIncidentNotified: false,
         },
         transition: "DOWN_CONFIRMED",
         openedIncident,
@@ -216,6 +219,7 @@ export function computeNextStateAndIncident(
     lastSsoHttpCode: check.ssoHttpCode,
     lastError: check.status === "DEGRADED" ? check.reason : null,
     activeIncidentId: null,
+    activeIncidentNotified: false,
   };
 
   return {
@@ -489,6 +493,29 @@ export async function getMonitorSnapshot(): Promise<MonitorSnapshot> {
       "2g": buildWindows("2g"),
     },
   };
+}
+
+export async function markIncidentNotified(envs: EnvId[]): Promise<void> {
+  if (envs.length === 0) return;
+  const redis = getRedisClient();
+  if (!redis) return;
+
+  const rawStates = await redis.get<Record<EnvId, EnvState>>(STATE_KEY);
+  const currentStates: Record<EnvId, EnvState> = {
+    "1g": parseJsonItem<EnvState>(rawStates?.["1g"]) ?? createInitialEnvState("1g"),
+    "2g": parseJsonItem<EnvState>(rawStates?.["2g"]) ?? createInitialEnvState("2g"),
+  };
+
+  for (const env of envs) {
+    if (currentStates[env].activeIncidentId) {
+      currentStates[env] = {
+        ...currentStates[env],
+        activeIncidentNotified: true,
+      };
+    }
+  }
+
+  await redis.set(STATE_KEY, currentStates);
 }
 
 export async function tryAcquireManualCooldown(): Promise<boolean> {

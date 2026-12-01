@@ -66,8 +66,9 @@ describe("computeNextStateAndIncident", () => {
     expect(step2.openedIncident?.id).toBe("inc-1");
     expect(step2.openedIncident?.startedAt).toBe("2026-11-27T12:00:00.000Z");
     expect(step2.nextState.activeIncidentId).toBe("inc-1");
+    expect(step2.nextState.activeIncidentNotified).toBe(false);
 
-    // 3ª falha: continua DOWN sem spammar transição
+    // 3ª falha: continua DOWN sem spammar transição e preserva activeIncidentNotified=false
     const step3 = computeNextStateAndIncident(
       step2.nextState,
       makeCheck({
@@ -80,6 +81,7 @@ describe("computeNextStateAndIncident", () => {
     );
     expect(step3.transition).toBe("NONE");
     expect(step3.openedIncident).toBeNull();
+    expect(step3.nextState.activeIncidentNotified).toBe(false);
 
     // Recuperação
     const step4 = computeNextStateAndIncident(
@@ -93,6 +95,7 @@ describe("computeNextStateAndIncident", () => {
     expect(step4.transition).toBe("RECOVERED");
     expect(step4.closedIncident?.id).toBe("inc-1");
     expect(step4.nextState.activeIncidentId).toBeNull();
+    expect(step4.nextState.activeIncidentNotified).toBe(false);
     expect(step4.nextState.consecutiveFailures).toBe(0);
   });
 

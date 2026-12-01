@@ -41,6 +41,7 @@ export interface EnvState {
   lastSsoHttpCode: number | null;
   lastError: string | null;
   activeIncidentId: string | null;
+  activeIncidentNotified?: boolean;
 }
 
 export interface Incident {

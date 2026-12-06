@@ -610,7 +610,7 @@ export default function MonitorDashboard() {
             <span>
               Telegram:{" "}
               {snapshot.telegramConfigured
-                ? "Bot ativo (alertas 06h–21h seg–sex · resumo 08h · comandos /status e /hoje)"
+                ? "Bot ativo (alertas 06h–21h · resumo 08h · comandos /status e /hoje)"
                 : "Não configurado (opcional via TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID)"}
             </span>
             <span>Fuso horário: America/Sao_Paulo</span>

@@ -64,10 +64,8 @@ export function getSaoPauloParts(date: Date = new Date()): SaoPauloDateParts {
 }
 
 export function isBusinessHours(date: Date = new Date()): boolean {
-  const { weekdayIndex, hour } = getSaoPauloParts(date);
-  const isWeekday = weekdayIndex >= 1 && weekdayIndex <= 5;
+  const { hour } = getSaoPauloParts(date);
   return (
-    isWeekday &&
     hour >= BUSINESS_HOURS.startHour &&
     hour < BUSINESS_HOURS.endHour
   );

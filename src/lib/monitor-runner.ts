@@ -42,7 +42,7 @@ export async function runCheckAndNotify(options: { forceNotify?: boolean } = {})
         transition: alertKind,
         sent: false,
         skipped: true,
-        error: "Fora da janela de notificação (06h–21h seg–sex)",
+        error: "Fora da janela de notificação (06h–21h)",
       });
       continue;
     }
